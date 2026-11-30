@@ -116,6 +116,11 @@ for (const [f, max] of [['assets/favicon-32.png', 8 * 1024], ['assets/apple-touc
     const r = await worker.fetch(new Request(`https://xrpl-utilities.com${d}?a=1`), env);
     check(`${d} answers 301 to ${d}/`, r.status === 301 && r.headers.get('location') === `https://xrpl-utilities.com${d}/?a=1`, `got ${r.status} ${r.headers.get('location')}`);
   }
+  // The old "Start here" guide became the /learn/ lessons on 2026-11-30.
+  for (const p of ['/start', '/start/', '/start/index.html']) {
+    const sr = await worker.fetch(new Request(`https://xrpl-utilities.com${p}`), env);
+    check(`${p} answers 301 to /learn/`, sr.status === 301 && sr.headers.get('location') === 'https://xrpl-utilities.com/learn/', `got ${sr.status} ${sr.headers.get('location')}`);
+  }
   let r = await worker.fetch(new Request('https://xrpl-utilities.com/pricing/'), env);
   check('a real page passes through untouched', r.status === 200 && (await r.text()) === 'pricing');
   r = await worker.fetch(new Request('https://xrpl-utilities.com/no-such-page'), env);

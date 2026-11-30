@@ -45,7 +45,7 @@ for (const b of ['wallet check $0.25', 'RWA token report $0.15', 'fund flow repo
 }
 check('llms: Verify page and anchor account', llms.includes('https://xrpl-utilities.com/verify/') && llms.includes('rwty5XRq5zrqTZ7XMLgk3EqQ76V3SY8Gwy'));
 check('llms: provenance block', llms.includes('`provenance`'));
-for (const [name, text] of [['home', home], ['start', start], ['pricing', pricing], ['llms', llms]]) {
+for (const [name, text] of [['home', home], ['pricing', pricing], ['llms', llms]]) {
   check(`${name}: no H-Seal`, !/h-?seal/i.test(text));
   check(`${name}: no em dash`, !text.includes('\u2014'));
 }
