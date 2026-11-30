@@ -1,0 +1,19 @@
+<figure class="widget ln lc" data-widget="loan-clock">
+  <div class="widget-head"><strong>Drag the clock: a payment that doesn't come</strong></div>
+  <p class="ln-label"><label for="lc-day"><strong data-role="when">5 days before the payment is due</strong></label></p>
+  <input id="lc-day" type="range" min="-10" max="40" step="1" value="-5" />
+  <div class="lc-track" aria-hidden="true">
+    <span class="lc-z lc-ok"></span><span class="lc-z lc-grace"></span><span class="lc-z lc-over"></span>
+    <i class="lc-tick lc-t1"></i><i class="lc-tick lc-t2"></i>
+    <em class="lc-dot" data-role="dot"></em>
+  </div>
+  <div class="lc-labels" aria-hidden="true"><span>Due date</span><span>Grace period ends</span></div>
+  <ul class="vs-rules lc-rules">
+    <li><span>Borrower can still pay</span><b data-role="pay"></b></li>
+    <li><span>Late fee and late interest</span><b data-role="fee"></b></li>
+    <li><span>Broker can flag it as shaky</span><b data-role="flag"></b></li>
+    <li><span>Broker can declare default</span><b data-role="dflt"></b></li>
+  </ul>
+  <p class="av-msg" data-role="msg" aria-live="polite"></p>
+  <figcaption>This pretend loan has a 15 day grace period. Each loan sets its own.</figcaption>
+</figure>

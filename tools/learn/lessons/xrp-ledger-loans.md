@@ -20,11 +20,11 @@ With a bank loan, you sign papers and the bank keeps the records. On the XRP Led
 
 First the borrower and the loan broker agree on the terms. That part happens off the ledger. The broker checks the borrower out, a lot like a bank would, because nobody puts up a house or a car to back these loans.
 
-Then one of them writes up the loan as a single transaction and signs it. The other checks the terms, adds their own signature and sends it in. The ledger won't accept it with only one signature.
+Then the loan goes on the ledger. Making a loan is one of the XRP Ledger's own built-in transactions. It isn't an app or a contract someone wrote on top. And the ledger only takes it with both signatures on it.
 
-::: loan-make
+::: loan-sign
 
-Once it's in, the loan money moves from the vault straight to the borrower. The terms are locked. The broker can't raise the rate later, and the borrower can't change the schedule.
+Once it's in, the terms are locked. The broker can't raise the rate later, and the borrower can't change the schedule.
 
 ## Try it: pay back a loan
 
@@ -36,11 +36,19 @@ Notice how each on-time payment pays less interest than the one before. That's b
 
 ## Where each payment goes
 
-Every payment is split up the moment it lands.
+Every payment is split up the moment it lands. Drag through the year and watch the interest shrink.
 
 ::: loan-split
 
-None of this is decided by a person after the fact. The split comes from the terms both sides signed.
+Nobody decides the split after the fact. It comes from the terms both sides signed.
+
+## Earning from a vault
+
+Here's the part that matters to the people and companies with money in the vault. The interest borrowers pay goes back to them, minus the broker's cut. It works like the interest on a savings account, a steady yield on money that would otherwise sit still.
+
+::: loan-yield
+
+That yield isn't promised. It only comes from money that's actually lent out, and a loan that goes bad takes some of it back. There's no government insurance behind it either.
 
 ## Paying early or paying extra
 
@@ -50,7 +58,9 @@ Paying extra on a normal payment only works if the loan was set up to allow it. 
 
 ## When payments stop
 
-::: loan-trouble
+A missed payment doesn't turn into a default overnight. Drag the clock to see what each side can do as the days go by.
+
+::: loan-clock
 
 When a loan goes bad, the broker's own cushion takes the first hit, the first-loss capital from Lesson 6. It only covers part of the loss. The rest comes out of the vault, so every depositor's shares are worth a little less.
 
@@ -69,6 +79,9 @@ No. These loans have no collateral, so there's nothing on the ledger to seize. T
 
 ?? Can the broker change my interest rate later?
 No. Both sides signed the terms, and the ledger holds them to it. The broker can only mark the loan as shaky or declare it in default.
+
+?? Is earning from a vault guaranteed?
+No. Depositors earn only what borrowers actually pay. If loans go bad and the broker's cushion runs out, depositors take the loss.
 
 ?? Who can see my loan?
 Anyone. The ledger shows the amount, the schedule and every payment, tied to your account. It doesn't show your name, but the broker knows who you are.
@@ -95,11 +108,12 @@ Not yet on the live ledger. Loans switch on only after the lending vote passes. 
 - **Impaired:** marked by the broker as likely to go bad. The vault counts the possible loss right away.
 - **Default:** when the broker declares a loan won't be paid back. The loss is written off.
 - **Management fee:** the broker's cut of the interest borrowers pay.
+- **Yield:** what your money earns over a year, shown as a percent of what you put in.
 
 ## Sources
 
 - [Lending Protocol](https://xrpl.org/docs/concepts/tokens/lending-protocol) (who's who, no collateral, payments, impairment, default, first-loss capital, fees), xrpl.org
-- [LoanSet](https://xrpl.org/docs/references/protocol/transactions/types/loanset) (both sides sign, the loan terms, grace period limits), xrpl.org
+- [LoanSet](https://xrpl.org/docs/references/protocol/transactions/types/loanset) (the built-in loan transaction, both sides sign, the loan terms, grace period limits), xrpl.org
 - [LoanPay](https://xrpl.org/docs/references/protocol/transactions/types/loanpay) (on-time, late, early and extra payments), xrpl.org
 - [LoanManage](https://xrpl.org/docs/references/protocol/transactions/types/loanmanage) (impaired, not impaired, default), xrpl.org
 - [Loan](https://xrpl.org/docs/references/protocol/ledger-data/ledger-entry-types/loan) (what the ledger records, the borrower's reserve), xrpl.org
