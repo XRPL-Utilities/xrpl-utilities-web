@@ -49,6 +49,5 @@ Each service publishes its own llms.txt, x402 catalog, OpenAPI document and agen
 
 ## Optional
 
-- [Getting started with XRPL](https://xrpl-utilities.com/start/)
 - [Terms](https://xrpl-utilities.com/terms/)
 - [Contact](https://xrpl-utilities.com/contact/)

@@ -656,7 +656,7 @@ function catalogResponse(body) {
 // with the matching entries in wrangler.jsonc run_worker_first; the SEO test
 // checks both against the pages in the repo.
 const PAGE_DIRS = new Set([
-  "/start", "/sentinel", "/sentinel/bulk", "/telemetry", "/pulse", "/trust",
+  "/sentinel", "/sentinel/bulk", "/telemetry", "/pulse", "/trust",
   "/vault", "/flows", "/lineage", "/pricing", "/status", "/contact", "/tip", "/terms", "/privacy", "/whales", "/build", "/follow",
   "/verify", "/learn", "/learn/what-is-the-xrp-ledger", "/learn/xrp-ledger-consensus", "/learn/what-is-xrp", "/learn/tokens-on-the-xrp-ledger", "/learn/xrp-ledger-amendments", "/learn/xrp-ledger-lending-protocol", "/learn/xrp-ledger-loans", "/cases", "/cases/binance-breach-xrp",
 ]);
@@ -729,6 +729,12 @@ export default {
     // is treated like any other missing URL.
     if (url.pathname === "/404" || url.pathname === "/404.html") {
       return notFoundPage(request, url, env, new Response("", { status: 404 }));
+    }
+
+    // The old "Start here" guide was replaced by the /learn/ lessons on
+    // 2026-11-30. Old links and search results land on the lessons.
+    if (url.pathname === "/start" || url.pathname === "/start/" || url.pathname === "/start/index.html") {
+      return Response.redirect(`${url.origin}/learn/${url.search}`, 301);
     }
 
     // A page URL without its trailing slash. The assets layer would answer
