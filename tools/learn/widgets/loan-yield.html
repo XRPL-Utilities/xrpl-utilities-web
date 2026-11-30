@@ -1,0 +1,23 @@
+<figure class="widget ln ly" data-widget="loan-yield">
+  <div class="widget-head"><strong>Try it: earn from a vault</strong></div>
+  <div class="ly-grid">
+    <div class="ly-controls">
+      <p class="ln-label"><label for="ly-dep">You put in <strong data-role="depv">1,000</strong> tokens</label></p>
+      <input id="ly-dep" type="range" min="500" max="10000" step="500" value="1000" />
+      <p class="ln-label"><label for="ly-rate">Borrowers pay <strong data-role="ratev">10%</strong> a year</label></p>
+      <input id="ly-rate" type="range" min="2" max="15" step="1" value="10" />
+      <p class="ln-label"><label for="ly-lent">Share of the vault lent out <strong data-role="lentv">80%</strong></label></p>
+      <input id="ly-lent" type="range" min="0" max="100" step="10" value="80" />
+      <p class="ln-label"><label for="ly-cut">Broker's cut of the interest <strong data-role="cutv">10%</strong></label></p>
+      <input id="ly-cut" type="range" min="0" max="30" step="5" value="10" />
+    </div>
+    <div class="ly-out">
+      <p class="ly-big"><b data-role="earn">72</b><span>tokens a year</span></p>
+      <p class="ly-pct">That's <b data-role="pct">7.2%</b> a year on your money</p>
+      <div class="ly-split" aria-hidden="true"><span class="c-dep" data-role="sdep"></span><span class="c-brk" data-role="sbrk"></span><span class="c-idle" data-role="sidle"></span></div>
+      <ul class="lsp-keys"><li><i class="c-dep"></i>Earning for depositors</li><li><i class="c-brk"></i>Broker's cut</li><li><i class="c-idle"></i>Not lent out</li></ul>
+      <p class="ly-note" data-role="note"></p>
+    </div>
+  </div>
+  <figcaption>Pretend numbers, and only if every loan gets paid. A loan that goes bad comes out of this.</figcaption>
+</figure>

@@ -897,6 +897,168 @@
     start();
   }
 
+  // ---- watch a loan get signed (lesson 7) ------------------------------------
+  // LoanSet needs both the broker's and the borrower's signature (xrpl.org);
+  // either side may write and sign it first. Pretend numbers.
+  function loanSign(root) {
+    const $ = (r) => root.querySelector('[data-role="' + r + '"]');
+    const ui = { sigb: $('sigb'), sigr: $('sigr'), ledger: $('ledger'), vault: $('vault'), bor: $('bor'), msg: $('msg'), next: $('next'), one: $('one'), reset: $('reset') };
+    const rows = Array.from(root.querySelectorAll('[data-row]'));
+    const STEPS = [
+      { btn: 'Write the terms', msg: 'The broker and the borrower have agreed on a loan. Now it goes on paper.' },
+      { btn: 'Broker signs', msg: 'The terms go into one transaction. Nothing has moved yet.' },
+      { btn: 'Borrower signs', msg: 'The broker signed. On its own, that does nothing. Try sending it now, or let the borrower sign.' },
+      { btn: 'Send it to the ledger', msg: 'Both signatures are on. Now the ledger will take it.' },
+      { btn: '', msg: 'Accepted. 1,200 tokens moved from the vault to the borrower, and the terms are locked for good.' },
+    ];
+    let step = 0;
+    function sig(n, on) { n.textContent = on ? 'Signed' : 'not signed'; n.className = on ? 'yes' : ''; }
+    function draw(cls) {
+      rows.forEach((r, i) => { r.className = step >= 1 ? 'on' : ''; r.style.transitionDelay = step === 1 ? i * 0.12 + 's' : '0s'; });
+      sig(ui.sigb, step >= 2);
+      sig(ui.sigr, step >= 3);
+      const done = step >= 4;
+      ui.ledger.textContent = done ? 'XRP Ledger: accepted' : 'XRP Ledger: waiting';
+      ui.ledger.className = 'ls-ledger' + (done ? ' yes' : '');
+      ui.vault.textContent = done ? '98,800' : '100,000';
+      ui.bor.textContent = done ? '1,200' : '0';
+      ui.msg.textContent = STEPS[step].msg;
+      ui.msg.className = 'av-msg' + (cls ? ' ' + cls : done ? ' ok' : '');
+      ui.next.hidden = done;
+      if (!done) ui.next.textContent = STEPS[step].btn;
+      ui.one.hidden = step !== 2;
+    }
+    ui.next.addEventListener('click', () => { if (step < 4) { step += 1; draw(); } });
+    ui.one.addEventListener('click', () => {
+      ui.ledger.textContent = 'XRP Ledger: refused';
+      ui.ledger.className = 'ls-ledger no';
+      ui.msg.textContent = 'Refused. The borrower’s signature is missing, so no money moves. A loan needs both.';
+      ui.msg.className = 'av-msg bad';
+    });
+    ui.reset.addEventListener('click', () => { step = 0; draw(); });
+    draw();
+  }
+
+  // ---- where each payment goes (lesson 7) ----------------------------------
+  // Same pretend loan as loan-life: 1,200 at 10% a year, 12 equal payments.
+  // The broker's management fee is a share of the interest (10% here).
+  function loanSplit(root) {
+    const $ = (r) => root.querySelector('[data-role="' + r + '"]');
+    const input = root.querySelector('input[type="range"]');
+    const ui = { n: $('n'), bprin: $('bprin'), bdep: $('bdep'), bbrk: $('bbrk'), prin: $('prin'), dep: $('dep'), brk: $('brk'), cols: $('cols'), msg: $('msg') };
+    const P = 1200, N = 12, R = 0.10 / 12, CUT = 0.10;
+    const PMT = Math.round((P * R / (1 - Math.pow(1 + R, -N))) * 100) / 100;
+    const money = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const plan = [];
+    let bal = P;
+    for (let k = 0; k < N; k++) {
+      const i = Math.round(bal * R * 100) / 100;
+      const prin = k === N - 1 ? bal : Math.round((PMT - i) * 100) / 100;
+      bal = Math.round((bal - prin) * 100) / 100;
+      const brk = Math.round(i * CUT * 100) / 100;
+      plan.push({ prin, dep: Math.round((i - brk) * 100) / 100, brk, total: prin + i });
+    }
+    // The columns show only the interest in each payment, so the shrink is easy to see.
+    const maxInt = Math.max(...plan.map((p) => p.dep + p.brk));
+    const cols = plan.map((p, k) => {
+      const c = document.createElement('button');
+      c.type = 'button';
+      c.className = 'lsp-col';
+      c.setAttribute('aria-label', 'Payment ' + (k + 1));
+      [['c-brk', p.brk], ['c-dep', p.dep]].forEach(([cls, v]) => {
+        const s = document.createElement('span');
+        s.className = cls;
+        s.style.height = (v / maxInt) * 100 + '%';
+        c.appendChild(s);
+      });
+      c.addEventListener('click', () => { input.value = String(k + 1); show(); });
+      ui.cols.appendChild(c);
+      return c;
+    });
+    function show() {
+      const k = Math.min(N, Math.max(1, Number(input.value) || 1)) - 1;
+      const p = plan[k];
+      ui.n.textContent = String(k + 1);
+      ui.bprin.style.width = (p.prin / p.total) * 100 + '%';
+      ui.bdep.style.width = (p.dep / p.total) * 100 + '%';
+      ui.bbrk.style.width = (p.brk / p.total) * 100 + '%';
+      ui.prin.textContent = money(p.prin);
+      ui.dep.textContent = money(p.dep);
+      ui.brk.textContent = money(p.brk);
+      cols.forEach((c, j) => c.setAttribute('aria-pressed', j === k ? 'true' : 'false'));
+      ui.msg.textContent = k === 0
+        ? 'Early on, more of each payment is interest, because the whole loan is still owed.'
+        : k === N - 1 ? 'By the last payment, almost all of it pays down the loan.'
+          : 'Payment ' + (k + 1) + ': ' + money(p.dep + p.brk) + ' of interest, ' + money(p.dep) + ' of it for depositors.';
+    }
+    input.addEventListener('input', show);
+    show();
+  }
+
+  // ---- earn from a vault (lesson 7) ----------------------------------------
+  // Depositors share the interest on what is lent out, minus the broker's
+  // management fee. Pretend numbers; losses and timing left out.
+  function loanYield(root) {
+    const $ = (r) => root.querySelector('[data-role="' + r + '"]');
+    const inp = (id) => root.querySelector('#' + id);
+    const ins = { dep: inp('ly-dep'), rate: inp('ly-rate'), lent: inp('ly-lent'), cut: inp('ly-cut') };
+    const ui = { depv: $('depv'), ratev: $('ratev'), lentv: $('lentv'), cutv: $('cutv'), earn: $('earn'), pct: $('pct'), sdep: $('sdep'), sbrk: $('sbrk'), sidle: $('sidle'), note: $('note') };
+    const num = (n) => Number(n.value) || 0;
+    function show() {
+      const dep = num(ins.dep), rate = num(ins.rate) / 100, lent = num(ins.lent) / 100, cut = num(ins.cut) / 100;
+      const y = rate * lent * (1 - cut);
+      ui.depv.textContent = dep.toLocaleString('en-US');
+      ui.ratev.textContent = Math.round(rate * 100) + '%';
+      ui.lentv.textContent = Math.round(lent * 100) + '%';
+      ui.cutv.textContent = Math.round(cut * 100) + '%';
+      ui.earn.textContent = Math.round(dep * y).toLocaleString('en-US');
+      ui.pct.textContent = (Math.round(y * 1000) / 10).toFixed(1) + '%';
+      // Bar: of the money in the vault, the part earning for depositors, the
+      // broker's share of that interest, and the part sitting idle.
+      ui.sdep.style.width = lent * (1 - cut) * 100 + '%';
+      ui.sbrk.style.width = lent * cut * 100 + '%';
+      ui.sidle.style.width = (1 - lent) * 100 + '%';
+      ui.note.textContent = lent === 0
+        ? 'Nothing is lent out, so nothing earns. Money has to be lent to earn interest.'
+        : lent < 1
+          ? 'Only the lent-out part earns. The ' + Math.round((1 - lent) * 100) + '% sitting in the vault earns nothing.'
+          : 'Everything is lent out, so it all earns. But nothing is left for people who want to cash out.';
+    }
+    Object.values(ins).forEach((n) => n.addEventListener('input', show));
+    show();
+  }
+
+  // ---- the missed-payment clock (lesson 7) ---------------------------------
+  // Late payments are allowed (LoanPay, with the late fee and late interest);
+  // the broker may impair a loan (LoanManage) and may default it only after the
+  // due date and grace period have passed. Grace period here: 15 days.
+  function loanClock(root) {
+    const $ = (r) => root.querySelector('[data-role="' + r + '"]');
+    const input = root.querySelector('input[type="range"]');
+    const ui = { when: $('when'), dot: $('dot'), pay: $('pay'), fee: $('fee'), flag: $('flag'), dflt: $('dflt'), msg: $('msg') };
+    const MIN = -10, MAX = 40, GRACE = 15;
+    function cell(n, on, text) { n.textContent = text || (on ? 'Yes' : 'No'); n.className = on ? 'yes' : 'no'; }
+    function show() {
+      const d = Math.min(MAX, Math.max(MIN, Number(input.value) || 0));
+      const days = (n) => n + (n === 1 ? ' day' : ' days');
+      ui.when.textContent = d < 0 ? days(-d) + ' before the payment is due' : d === 0 ? 'The payment is due today' : days(d) + ' past due';
+      ui.dot.style.left = ((d - MIN) / (MAX - MIN)) * 100 + '%';
+      cell(ui.pay, true, d > GRACE ? 'Yes, until default' : 'Yes');
+      cell(ui.fee, d > 0);
+      cell(ui.flag, true);
+      cell(ui.dflt, d > GRACE);
+      let text, cls = '';
+      if (d <= 0) text = 'On schedule. Paying today costs the normal amount, nothing extra.';
+      else if (d <= GRACE) { text = 'Past due. The borrower can still pay, with the late fee. The broker can’t call it a default yet.'; cls = 'warn'; }
+      else { text = 'The grace period is over. The broker may now declare default, and the loss is shared out.'; cls = 'bad'; }
+      ui.msg.textContent = text;
+      ui.msg.className = 'av-msg' + (cls ? ' ' + cls : '');
+      root.setAttribute('data-zone', d <= 0 ? 'ok' : d <= GRACE ? 'grace' : 'over');
+    }
+    input.addEventListener('input', show);
+    show();
+  }
+
   // ---- try it: make a vault (lesson 6) ---------------------------------------------
   // Choices map to VaultCreate (xrpl.org): Asset, tfVaultPrivate + DomainID,
   // VaultKind, tfVaultShareNonTransferable. Asset, private, kind and share
@@ -1135,7 +1297,7 @@
     load(false);
   }
 
-  const WIDGETS = { 'loan-life': loanLife, 'vault-make': vaultMake, 'vault-life': vaultLife, 'vault-stages': vaultStages, 'live-lending': liveLending, 'amend-vote': amendVote, 'live-amend': liveAmend, 'token-life': tokenLife, tamper, 'live-chain': liveChain, race, vote, reserve, supply, trust, 'live-tokens': liveTokens };
+  const WIDGETS = { 'loan-life': loanLife, 'loan-sign': loanSign, 'loan-split': loanSplit, 'loan-yield': loanYield, 'loan-clock': loanClock, 'vault-make': vaultMake, 'vault-life': vaultLife, 'vault-stages': vaultStages, 'live-lending': liveLending, 'amend-vote': amendVote, 'live-amend': liveAmend, 'token-life': tokenLife, tamper, 'live-chain': liveChain, race, vote, reserve, supply, trust, 'live-tokens': liveTokens };
   document.querySelectorAll('[data-widget]').forEach((root) => {
     const fn = WIDGETS[root.getAttribute('data-widget')];
     if (fn) fn(root);

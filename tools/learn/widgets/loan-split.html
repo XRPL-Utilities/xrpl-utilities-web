@@ -1,7 +1,15 @@
-<figure class="widget vault-facts">
-  <ol class="ap-list vf-list">
-    <li><span class="ap-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v16M6 14l6 6 6-6"/></svg></span><b>Pays down the loan</b><span>Part of each payment lowers what the borrower still owes. That money goes back into the vault.</span></li>
-    <li><span class="ap-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M14.5 14.5c3 0 6.5 1.5 6.5 5"/></svg></span><b>Interest to depositors</b><span>Most of the interest lands in the vault. That's why every share there grows in value.</span></li>
-    <li><span class="ap-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><circle cx="12" cy="12.5" r="3.5"/></svg></span><b>A cut for the broker</b><span>The broker keeps a set share of the interest, plus any per-payment fee in the terms.</span></li>
-  </ol>
+<figure class="widget ln lsp" data-widget="loan-split">
+  <div class="widget-head"><strong>Where each payment goes</strong></div>
+  <p class="ln-label"><label for="lsp-month">Payment <strong data-role="n">1</strong> of 12</label></p>
+  <input id="lsp-month" type="range" min="1" max="12" step="1" value="1" />
+  <div class="lsp-bar" aria-hidden="true"><span class="c-prin" data-role="bprin"></span><span class="c-dep" data-role="bdep"></span><span class="c-brk" data-role="bbrk"></span></div>
+  <ul class="lsp-keys">
+    <li><i class="c-prin"></i>Back into the vault <b data-role="prin"></b></li>
+    <li><i class="c-dep"></i>Interest to depositors <b data-role="dep"></b></li>
+    <li><i class="c-brk"></i>Broker's cut <b data-role="brk"></b></li>
+  </ul>
+  <p class="ln-label lsp-cap">Interest in each of the 12 payments</p>
+  <div class="lsp-cols" data-role="cols" aria-hidden="true"></div>
+  <p class="av-msg" data-role="msg" aria-live="polite"></p>
+  <figcaption>Same pretend loan as above, with the broker taking 10% of the interest. Tap a column to pick that payment.</figcaption>
 </figure>
