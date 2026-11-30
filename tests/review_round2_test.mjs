@@ -61,7 +61,8 @@ const pages = [];
 for (const p of pages) {
   const html = read(p);
   if (!html.includes('id="nav-open"')) continue;
-  check(`${p}: nav says Start here, not Foundation`, !html.includes('>Foundation</a>') && !html.includes('>XR-Foundation</a>') && (html.match(/>Start here<\/a>/g) || []).length >= 3);
+  // "Start here" became "Learn" (the /learn/ lessons) on 2026-11-30.
+  check(`${p}: nav says Learn, not Foundation or Start here`, !html.includes('>Foundation</a>') && !html.includes('>XR-Foundation</a>') && !html.includes('>Start here</a>') && (html.match(/href="\/learn\/"\s+class="[^"]*">Learn<\/a>/g) || []).length >= 3);
   check(`${p}: desktop and mobile nav link Pricing`, (html.match(/href="\/pricing\/"\s+class="[^"]*">Pricing<\/a>/g) || []).length >= 2);
   check(`${p}: desktop nav starts at lg`, html.includes('<nav class="hidden lg:flex items-center gap-x-6 xl:gap-x-8 nav-link whitespace-nowrap">') && html.includes('id="nav-open" class="lg:hidden '));
 }
