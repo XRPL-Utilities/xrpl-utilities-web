@@ -807,6 +807,96 @@
     storyStep();
   }
 
+  // ---- try it: pay back a loan (lesson 7) ------------------------------------
+  // Equal payments on a fixed schedule (standard amortization), interest on
+  // what is still owed. Late payments add a late fee; after the grace period
+  // the broker may default the loan (LoanManage). Numbers are pretend.
+  function loanLife(root) {
+    const $ = (r) => root.querySelector('[data-role="' + r + '"]');
+    const ui = { barpaid: $('barpaid'), barowed: $('barowed'), paidprin: $('paidprin'), owed: $('owed'), count: $('count'), status: $('status'), due: $('due'), interest: $('interest'), msg: $('msg'), pay: $('pay'), skip: $('skip'), late: $('late'), wait: $('wait'), impair: $('impair'), dflt: $('default'), early: $('early'), reset: $('reset') };
+    const P = 1200, N = 12, R = 0.10 / 12, LATE_FEE = 5, EARLY = 0.01;
+    const PMT = Math.round((P * R / (1 - Math.pow(1 + R, -N))) * 100) / 100;
+    const money = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    let bal, k, interest, state, graceOver, flagged;
+    const STATUS = { ok: 'On schedule', late: 'Past due', impaired: 'Impaired', default: 'In default', done: 'Paid off' };
+    function draw(text, cls) {
+      const paid = P - bal;
+      ui.barpaid.style.width = (paid / P) * 100 + '%';
+      ui.barowed.style.width = (bal / P) * 100 + '%';
+      ui.paidprin.textContent = money(paid);
+      ui.owed.textContent = money(bal);
+      ui.count.textContent = k + ' of ' + N;
+      ui.status.textContent = STATUS[state];
+      ui.status.className = state === 'ok' || state === 'done' ? (state === 'done' ? 'up' : '') : 'down';
+      const last = k === N - 1;
+      const next = last ? bal + bal * R : PMT;
+      ui.due.textContent = state === 'done' || state === 'default' ? 'none' : money(state === 'ok' ? next : next + LATE_FEE);
+      ui.interest.textContent = money(interest);
+      ui.msg.textContent = text;
+      ui.msg.className = 'av-msg' + (cls ? ' ' + cls : '');
+      const live = state !== 'done' && state !== 'default';
+      ui.pay.hidden = state !== 'ok';
+      ui.skip.hidden = state !== 'ok';
+      ui.early.hidden = state !== 'ok';
+      ui.late.hidden = !(state === 'late' || state === 'impaired');
+      ui.wait.hidden = !(live && state !== 'ok' && !graceOver);
+      ui.impair.hidden = !(state === 'late' && !flagged);
+      ui.dflt.hidden = !(live && state !== 'ok' && graceOver);
+    }
+    function payOne(extra) {
+      const i = Math.round(bal * R * 100) / 100;
+      const prin = k === N - 1 ? bal : Math.round((PMT - i) * 100) / 100;
+      bal = Math.max(0, Math.round((bal - prin) * 100) / 100);
+      interest += i;
+      k += 1;
+      return { i, prin, total: i + prin + extra };
+    }
+    function finished() { return k >= N; }
+    function start() {
+      bal = P; k = 0; interest = 0; state = 'ok'; graceOver = false; flagged = false;
+      draw('You borrowed 1,200 tokens. Each monthly payment is ' + money(PMT) + '.', '');
+    }
+    ui.pay.addEventListener('click', () => {
+      const p = payOne(0);
+      if (finished()) { state = 'done'; draw('Paid in full. On top of the 1,200, you paid ' + money(interest) + ' in interest.', 'ok'); return; }
+      draw('Payment ' + k + ': ' + money(p.i) + ' was interest and ' + money(p.prin) + ' paid down the loan.', 'ok');
+    });
+    ui.skip.addEventListener('click', () => {
+      state = 'late';
+      draw('The due date passed with no payment. The loan is past due. You can still pay, with the late fee.', 'bad');
+    });
+    ui.wait.addEventListener('click', () => {
+      graceOver = true;
+      draw('The grace period ran out. The broker is now allowed to declare the loan in default.', 'bad');
+    });
+    ui.impair.addEventListener('click', () => {
+      state = 'impaired'; flagged = true;
+      draw('The broker flagged the loan as shaky. The vault now counts a possible loss of ' + money(bal) + ', so nobody can cash out ahead of it.', 'bad');
+    });
+    ui.late.addEventListener('click', () => {
+      const was = state;
+      const p = payOne(LATE_FEE);
+      state = finished() ? 'done' : 'ok'; graceOver = false; flagged = false;
+      const off = was === 'impaired' ? ' The flag comes off.' : '';
+      draw('Paid late: ' + money(p.total) + ', including the ' + money(LATE_FEE) + ' late fee. Back on schedule.' + off, 'ok');
+    });
+    ui.dflt.addEventListener('click', () => {
+      const lost = bal;
+      const cover = Math.round(lost * 0.1 * 100) / 100;
+      state = 'default';
+      draw('Default. ' + money(lost) + ' is never coming back. The broker’s cushion covers ' + money(cover) + ' and the vault takes the other ' + money(lost - cover) + ', so every share loses a little.', 'bad');
+    });
+    ui.early.addEventListener('click', () => {
+      const fee = Math.round(bal * EARLY * 100) / 100;
+      const left = N - k;
+      const owed = bal;
+      bal = 0; k = N; state = 'done';
+      draw('Paid off early: ' + money(owed) + ' plus a ' + money(fee) + ' early payoff fee. No more interest on the ' + left + ' payments you skipped.', 'ok');
+    });
+    ui.reset.addEventListener('click', start);
+    start();
+  }
+
   // ---- try it: make a vault (lesson 6) ---------------------------------------------
   // Choices map to VaultCreate (xrpl.org): Asset, tfVaultPrivate + DomainID,
   // VaultKind, tfVaultShareNonTransferable. Asset, private, kind and share
@@ -1045,7 +1135,7 @@
     load(false);
   }
 
-  const WIDGETS = { 'vault-make': vaultMake, 'vault-life': vaultLife, 'vault-stages': vaultStages, 'live-lending': liveLending, 'amend-vote': amendVote, 'live-amend': liveAmend, 'token-life': tokenLife, tamper, 'live-chain': liveChain, race, vote, reserve, supply, trust, 'live-tokens': liveTokens };
+  const WIDGETS = { 'loan-life': loanLife, 'vault-make': vaultMake, 'vault-life': vaultLife, 'vault-stages': vaultStages, 'live-lending': liveLending, 'amend-vote': amendVote, 'live-amend': liveAmend, 'token-life': tokenLife, tamper, 'live-chain': liveChain, race, vote, reserve, supply, trust, 'live-tokens': liveTokens };
   document.querySelectorAll('[data-widget]').forEach((root) => {
     const fn = WIDGETS[root.getAttribute('data-widget')];
     if (fn) fn(root);

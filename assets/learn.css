@@ -687,3 +687,14 @@ a.page-num:hover { color: var(--accent); }
 .vm-title { margin: 0 0 8px; color: #22c55e; font-weight: 700; }
 .vm-steps { margin: 0; padding-left: 20px; color: var(--muted); display: grid; gap: 4px; }
 .vm-lock { margin: 10px 0 0; color: #fbbf24; font-size: 0.9rem; }
+
+/* lesson 7: the payment calendar under the loan hero fills in one month at a time */
+.hero-loan .hl-cal rect { fill: #111; stroke: #3a3a3a; stroke-width: 2; animation: hl-fill 12s linear infinite; }
+.hero-loan .hl-cal rect:nth-child(2) { animation-delay: 0.5s; } .hero-loan .hl-cal rect:nth-child(3) { animation-delay: 1s; }
+.hero-loan .hl-cal rect:nth-child(4) { animation-delay: 1.5s; } .hero-loan .hl-cal rect:nth-child(5) { animation-delay: 2s; }
+.hero-loan .hl-cal rect:nth-child(6) { animation-delay: 2.5s; } .hero-loan .hl-cal rect:nth-child(7) { animation-delay: 3s; }
+.hero-loan .hl-cal rect:nth-child(8) { animation-delay: 3.5s; } .hero-loan .hl-cal rect:nth-child(9) { animation-delay: 4s; }
+.hero-loan .hl-cal rect:nth-child(10) { animation-delay: 4.5s; } .hero-loan .hl-cal rect:nth-child(11) { animation-delay: 5s; }
+.hero-loan .hl-cal rect:nth-child(12) { animation-delay: 5.5s; }
+@keyframes hl-fill { 0% { fill: #111; stroke: #3a3a3a; } 4%, 70% { fill: rgba(34, 197, 94, 0.35); stroke: #22c55e; } 80%, 100% { fill: #111; stroke: #3a3a3a; } }
+@media (prefers-reduced-motion: reduce) { .hero-loan .hl-cal rect { animation: none; fill: rgba(34, 197, 94, 0.2); stroke: #22c55e; } }

@@ -65,6 +65,7 @@ node tests/follow_test.mjs
 node tests/build_render_test.mjs
 node tests/mobile_nav_test.mjs
 node tests/learn_test.mjs
+node tests/learn_loan_test.mjs
 node tests/cases_test.mjs
 node --check assets/pages/cases.js
 python3 tests/build_page_test.py
