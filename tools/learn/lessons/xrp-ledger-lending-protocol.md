@@ -1,7 +1,7 @@
 title: XRP Ledger Lending Protocol, Part 1: Vaults
 description: How XRP Ledger vaults pool money for loans, what your shares are worth, and what happens when a borrower doesn't pay. Explained for anyone new to crypto.
 h1: Vaults: the pool every loan comes from
-updated: 2026-11-28
+updated: 2026-12-09
 hero: hero-vault
 card: Lots of people put money in. Loans go out. Everyone owns a share.
 short: A vault is a shared pool on the XRP Ledger. Many people put the same kind of money in and get shares back. Loans are paid out of the pool. When borrowers pay interest, every share is worth more. When a loan goes bad, every share is worth less.
@@ -12,7 +12,7 @@ When a bank gives someone a loan, it's lending out money that other people depos
 
 The XRP Ledger is about to get its own way to lend, built into the ledger itself. It comes in two parts. This lesson covers the first part, the vault. That's the pool of money every loan comes from. Lesson 7 covers the loans.
 
-Both are new features, so they go through the vote you saw in [Lesson 5](/learn/xrp-ledger-amendments/). As of November 27, both are past 80%. There's a live count at the bottom of this page.
+Both are new features, so they go through the vote you saw in [Lesson 5](/learn/xrp-ledger-amendments/). Vaults passed and switched on December 9, 2026. Lending passed 80% on November 27 and switches on separately. There's a live count at the bottom of this page.
 
 ## Who's who
 
@@ -74,11 +74,11 @@ That cushion only covers part of a loss. Whatever it doesn't cover comes out of 
 
 ## See it for yourself
 
-Vaults and lending are being voted on right now. Here's where each one stands, live from the ledger.
+Here's where each vote stands, live from the ledger.
 
 ::: live-lending
 
-If support stays above 80% for two weeks, vaults switch on first, then lending. If it slips even once, the clock starts over, just like in Lesson 5.
+Vaults held above 80% for two weeks and switched on first. Lending follows if its support holds the same way. If it slips even once, the clock starts over, just like in Lesson 5.
 
 ## Common questions
 
@@ -98,7 +98,7 @@ If the vault allows it, yes. You send them like any other token. In a private va
 Yes. The issuer's powers from Lesson 4 still apply. An issuer can freeze its token, or take it back if it turned that power on, even when it sits in a vault.
 
 ?? When can I use a vault?
-Not yet on the live ledger. Vaults switch on only after the vote passes. The box above shows the latest count.
+Now. Vaults switched on across the XRP Ledger on December 9, 2026, after the vote held above 80% for two weeks.
 
 ## Words used in this lesson
 

@@ -657,7 +657,7 @@ function catalogResponse(body) {
 // checks both against the pages in the repo.
 const PAGE_DIRS = new Set([
   "/start", "/sentinel", "/sentinel/bulk", "/telemetry", "/pulse", "/trust",
-  "/vault", "/flows", "/lineage", "/pricing", "/status", "/contact", "/tip", "/terms", "/privacy", "/whales", "/build", "/follow",
+  "/vault", "/flows", "/lineage", "/pricing", "/status", "/contact", "/tip", "/terms", "/privacy", "/whales", "/lending", "/build", "/follow",
   "/verify", "/learn", "/learn/what-is-the-xrp-ledger", "/learn/xrp-ledger-consensus", "/learn/what-is-xrp", "/learn/tokens-on-the-xrp-ledger", "/learn/xrp-ledger-amendments", "/learn/xrp-ledger-lending-protocol", "/cases", "/cases/binance-breach-xrp",
 ]);
 
