@@ -39,7 +39,6 @@ node tests/telemetry_copy_test.mjs
 node tests/flows_copy_test.mjs
 node tests/lineage_copy_test.mjs
 node tests/sentinel_copy_test.mjs
-node tests/start_copy_test.mjs
 node tests/home_copy_test.mjs
 node tests/docs_freshness_test.mjs
 node tests/more_products_test.mjs

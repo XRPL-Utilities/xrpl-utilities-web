@@ -19,7 +19,6 @@ import { fileURLToPath } from 'node:url';
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(repo, p), 'utf8');
 const home = read('index.html');
-const start = read('start/index.html');
 const pricing = read('pricing/index.html');
 const llms = read('llms.txt');
 let fails = 0;
@@ -37,7 +36,6 @@ for (const svc of ['pulse', 'telemetry', 'trust', 'vault', 'flows']) {
 const terms = read('terms/index.html');
 check('terms: no "Most paid calls cost $0.10"', !terms.includes('Most paid calls cost $0.10'));
 check('terms: names the $0.01 data calls and the bundles', terms.includes('Data calls cost $0.01') && terms.includes('bundles cost $0.05 to $0.25'));
-check('start: no "six services"', !/six services/i.test(start));
 check('pricing: explains the provenance stamp and links /verify/', /id="ledger-stamp"[\s\S]{0,600}href="\/verify\/"/.test(pricing));
 check('llms: seven APIs, not six', llms.includes('Seven APIs') && !llms.includes('Six APIs'));
 check('llms: lists XR-Ledger', llms.includes('https://ledger.xrpl-utilities.io/llms.txt'));

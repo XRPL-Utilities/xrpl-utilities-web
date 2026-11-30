@@ -108,7 +108,7 @@ for (const f of [...pages, ...ownScripts, ...extra]) {
 const navLinks = (html, re) => { const m = html.match(re); return m ? [...m[0].matchAll(/href="([^"]+)"/g)].map((x) => x[1]).join(' ') : ''; };
 const DESK = /<nav class="hidden lg:flex[\s\S]*?<\/nav>/;
 const MOB = /<nav class="flex-1 flex flex-col[\s\S]*?<\/nav>/;
-const NAV = '/start/ /sentinel/ /telemetry/ /pulse/ /trust/ /vault/ /flows/ /lineage/ /pricing/';
+const NAV = '/learn/ /sentinel/ /telemetry/ /pulse/ /trust/ /vault/ /flows/ /lineage/ /pricing/';
 // The /learn/ lessons are entries for XRP Ledger Education Month, whose rules
 // bar promoting a project, so they carry no product menu or trademark footer
 // on purpose. tests/learn_test.mjs checks them instead.
@@ -139,9 +139,9 @@ const firstWallet = tip.indexOf('id="xaman-btn"');
 if (warnAt === -1 || !/cannot be reversed/.test(tip.slice(warnAt, warnAt + 600))) fail('tip: the payments-are-final warning is missing');
 else if (firstWallet !== -1 && warnAt > firstWallet) fail('tip: the payments-are-final warning must come before the wallet buttons');
 
-// The settlement shown on /start/ was paid by our own reference agent.
-const start = fs.readFileSync(path.join(repo, 'start/index.html'), 'utf8');
-if (!start.includes('our reference agent')) fail('start: the live-proof settlement must say it was our reference agent');
+// The old /start/ guide was replaced by the /learn/ lessons (2026-11-30).
+// Its directory must stay gone so the Worker's 301 is the only answer.
+if (fs.existsSync(path.join(repo, 'start'))) fail('start/: the old guide is back; /start/ must 301 to /learn/');
 
 // Footer link columns drifted page to page (2026-10-27: the 404, terms,
 // status and tip footers had no Lineage or Foundation, six pages lacked the
