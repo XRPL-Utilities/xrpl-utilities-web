@@ -139,6 +139,11 @@ const firstWallet = tip.indexOf('id="xaman-btn"');
 if (warnAt === -1 || !/cannot be reversed/.test(tip.slice(warnAt, warnAt + 600))) fail('tip: the payments-are-final warning is missing');
 else if (firstWallet !== -1 && warnAt > firstWallet) fail('tip: the payments-are-final warning must come before the wallet buttons');
 
+// Renaming Start here to Learn left two footer links to /learn/ (2026-11-30).
+for (const f of pages.filter((p) => !isLesson(p))) {
+  const m = fs.readFileSync(f, 'utf8').match(/>Products<\/h2>\s*<ul[^>]*>([\s\S]*?)<\/ul>/);
+  if (m && (m[1].match(/href="\/learn\/"/g) || []).length > 1) fail(`${path.relative(repo, f)}: footer links /learn/ more than once`);
+}
 // The old /start/ guide was replaced by the /learn/ lessons (2026-11-30).
 // Its directory must stay gone so the Worker's 301 is the only answer.
 if (fs.existsSync(path.join(repo, 'start'))) fail('start/: the old guide is back; /start/ must 301 to /learn/');
