@@ -1,7 +1,7 @@
 title: XRP Ledger Lending Protocol, Part 1: Vaults
 description: How XRP Ledger vaults pool money for loans, what your shares are worth, and what happens when a borrower doesn't pay. Explained for anyone new to crypto.
 h1: Vaults: the pool every loan comes from
-updated: 2026-11-28
+updated: 2026-12-01
 hero: hero-vault
 card: Lots of people put money in. Loans go out. Everyone owns a share.
 short: A vault is a shared pool on the XRP Ledger. Many people put the same kind of money in and get shares back. Loans are paid out of the pool. When borrowers pay interest, every share is worth more. When a loan goes bad, every share is worth less.
@@ -10,9 +10,9 @@ short: A vault is a shared pool on the XRP Ledger. Many people put the same kind
 
 When a bank gives someone a loan, it's lending out money that other people deposited. You never see where your money went or how the loans are doing.
 
-The XRP Ledger is about to get its own way to lend, built into the ledger itself. It comes in two parts. This lesson covers the first part, the vault. That's the pool of money every loan comes from. Lesson 7 covers the loans.
+The XRP Ledger may soon get its own way to lend, built into the ledger itself. It comes in two parts. This lesson covers the first part, the vault. That's the pool of money every loan comes from. Lesson 7 covers the loans.
 
-Both are new features, so they go through the vote you saw in [Lesson 5](/learn/xrp-ledger-amendments/). As of November 27, both are past 80%. There's a live count at the bottom of this page.
+Both are new features, so they go through the vote you saw in [Lesson 5](/learn/xrp-ledger-amendments/). Both got past 80% in late November, then slipped back under it on December 1, so their two-week clocks start over. There's a live count at the bottom of this page.
 
 ## Who's who
 
@@ -118,4 +118,4 @@ Not yet on the live ledger. Vaults switch on only after the vote passes. The box
 - [Permissioned Domains](https://xrpl.org/docs/concepts/tokens/decentralized-exchange/permissioned-domains) (the guest list of accepted passes), xrpl.org
 - [Lending Protocol](https://xrpl.org/docs/concepts/tokens/lending-protocol) (brokers, depositors, borrowers, no collateral, first-loss capital), xrpl.org
 - [Amendments](https://xrpl.org/docs/concepts/networks-and-servers/amendments) (80% for two weeks), xrpl.org
-- Vote counts: read by us from the XRP Ledger on November 27, 2026. Vaults passed 80% on November 25 and lending on November 27.
+- Vote counts: read by us from the XRP Ledger on December 1, 2026. Vaults passed 80% on November 25 and lending on November 27. Both dropped back under 80% at 11:51 AM Eastern on December 1.
