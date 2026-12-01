@@ -121,6 +121,15 @@ check('lesson slugs are unique', new Set(manifest.lessons.map((l) => l.slug)).si
   }
 }
 
+// ---- vote status lives in the live widget, not in fixed copy ----------------
+// Votes move: on 2026-12-01 vaults and lending dropped back under 80% while
+// lesson 6 still said "both are past 80%". Lesson copy may say when a vote
+// passed 80% (a dated fact), but must not claim a feature is past 80% now.
+for (const f of fs.readdirSync(path.join(repo, 'tools/learn/lessons'))) {
+  const md = read(`tools/learn/lessons/${f}`);
+  check(`${f} states no current vote standing`, !/\b(?:is|are|stays?) (?:now )?(?:past|over|above) 80%/i.test(md.replace(/^(?:If|if) .*$/gm, '')) && !/As of [A-Z][a-z]+ \d+, both are past 80%/.test(md));
+}
+
 // ---- the markdown converter escapes and refuses bad links -------------------
 check('inline escapes HTML', inline('<img src=x onerror=alert(1)>') === '&lt;img src=x onerror=alert(1)&gt;');
 check('inline escapes inside link text', inline('[<b>x</b>](https://xrpl.org/)').includes('&lt;b&gt;'));
