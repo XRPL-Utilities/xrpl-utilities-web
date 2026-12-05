@@ -1,0 +1,28 @@
+<figure class="widget ct ct-trip" data-widget="ct-trip">
+  <div class="widget-head"><strong>Step through a private payment</strong></div>
+  <div class="ct-accts">
+    <div class="ct-acct">
+      <p class="ct-who">Alice</p>
+      <p><span>Regular tokens</span><b data-role="apub">500</b></p>
+      <p class="ct-priv"><span>Private balance</span><b data-role="apriv">not set up</b></p>
+    </div>
+    <div class="ct-acct">
+      <p class="ct-who">Bob</p>
+      <p class="ct-priv"><span>Inbox</span><b data-role="binbox">not set up</b></p>
+      <p class="ct-priv"><span>Private balance</span><b data-role="bpriv">not set up</b></p>
+      <p><span>Regular tokens</span><b data-role="bpub">0</b></p>
+    </div>
+  </div>
+  <div class="ct-world">
+    <p class="ct-lbl">What everyone else sees</p>
+    <p class="ct-seen" data-role="seen">Nothing yet.</p>
+    <p class="ct-total">Held privately, all accounts added up: <b data-role="total">0</b></p>
+  </div>
+  <p class="av-msg" data-role="msg" aria-live="polite"></p>
+  <div class="tr-btns">
+    <button type="button" class="replay tr-next" data-role="next">Alice moves 300 in</button>
+    <button type="button" class="replay" data-role="try" hidden>Bob spends it now</button>
+    <button type="button" class="replay tr-reset" data-role="reset">Start over</button>
+  </div>
+  <figcaption>The boxes marked with a lock are private. You can see them here, but a stranger looking at the ledger can't.</figcaption>
+</figure>

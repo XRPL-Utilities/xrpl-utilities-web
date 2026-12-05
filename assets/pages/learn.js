@@ -1127,15 +1127,23 @@
   // ---- live: the lending vote (lesson 6) -------------------------------------------
   // Majority time comes from the ledger's Amendments entry (Ripple epoch seconds,
   // as served by XRPScan). Switch-on is the earliest possible: majority + 14 days.
-  function liveLending(root) {
+  // One live vote box per lesson that needs one: the same code, a different
+  // list of features.
+  const LENDING_VOTES = [
+    ['SingleAssetVault', 'Vaults', 'XLS-65'],
+    ['LendingProtocol', 'Lending', 'XLS-66'],
+    ['LendingProtocolV1_1', 'Lending update (fixed-schedule vaults)', 'XLS-66'],
+  ];
+  const PRIVACY_VOTES = [
+    ['ConfidentialTransfer', 'Confidential Transfers', 'XLS-96'],
+    ['DynamicMPT', 'Changing a token\u2019s settings later', 'XLS-94'],
+  ];
+  function liveLending(root) { liveVotes(root, LENDING_VOTES); }
+  function liveConfidential(root) { liveVotes(root, PRIVACY_VOTES); }
+  function liveVotes(root, WANT) {
     const status = root.querySelector('[data-role="status"]');
     const list = root.querySelector('[data-role="list"]');
     const refresh = root.querySelector('[data-role="refresh"]');
-    const WANT = [
-      ['SingleAssetVault', 'Vaults', 'XLS-65'],
-      ['LendingProtocol', 'Lending', 'XLS-66'],
-      ['LendingProtocolV1_1', 'Lending update (fixed-schedule vaults)', 'XLS-66'],
-    ];
     const RIPPLE_EPOCH = 946684800;
     const day = (ms) => new Date(ms).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' });
     let busy = false;
@@ -1297,7 +1305,197 @@
     load(false);
   }
 
-  const WIDGETS = { 'loan-life': loanLife, 'loan-sign': loanSign, 'loan-split': loanSplit, 'loan-yield': loanYield, 'loan-clock': loanClock, 'vault-make': vaultMake, 'vault-life': vaultLife, 'vault-stages': vaultStages, 'live-lending': liveLending, 'amend-vote': amendVote, 'live-amend': liveAmend, 'token-life': tokenLife, tamper, 'live-chain': liveChain, race, vote, reserve, supply, trust, 'live-tokens': liveTokens };
+  // ---- lesson 8: Confidential Transfers ------------------------------------
+  // Pretend payment: Alice pays Bob 250 dollar tokens. What each viewer can
+  // read follows xrpl.org: amounts and balances are readable by the holder,
+  // the issuer and any auditor; who paid whom is always public.
+  const calm = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const HEX = '0123456789ABCDEF';
+  // A stable scrambled-looking code for a value, so the same number always
+  // locks to the same code on the page.
+  function code(seed, groups) {
+    let h = 2166136261;
+    const s = String(seed);
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    const out = [];
+    for (let g = 0; g < groups; g++) {
+      let part = '';
+      for (let k = 0; k < 4; k++) { h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0; part += HEX[h & 15]; }
+      out.push(part);
+    }
+    return out.join(' ');
+  }
+  // Flicker through random characters, then settle on the final text.
+  function scramble(node, finalText) {
+    if (node._t) clearTimeout(node._t);
+    if (calm()) { node.textContent = finalText; return; }
+    let n = 0;
+    const tick = () => {
+      n += 1;
+      if (n >= 6) { node.textContent = finalText; node._t = null; return; }
+      node.textContent = finalText.replace(/[0-9A-F]/g, () => HEX[Math.floor(Math.random() * 16)]);
+      node._t = setTimeout(tick, 45);
+    };
+    tick();
+  }
+
+  function ctEyes(root) {
+    const $ = (r) => root.querySelector('[data-role="' + r + '"]');
+    const kinds = Array.from(root.querySelectorAll('[data-kind]'));
+    const whos = Array.from(root.querySelectorAll('[data-who]'));
+    const fields = { amt: [$('amt'), '250.00'], ab: [$('ab'), '750.00'], bb: [$('bb'), '1,250.00'] };
+    const msg = $('msg');
+    // Which fields each viewer can read when the token is confidential.
+    const SEES = { stranger: [], alice: ['amt', 'ab'], bob: ['amt', 'bb'], issuer: ['amt', 'ab', 'bb'], auditor: ['amt', 'ab', 'bb'] };
+    const SAY = {
+      stranger: 'A stranger sees that Alice paid Bob, and nothing about how much. The balances are locked too.',
+      alice: 'Alice can read the amount she sent and her own balance. Bob’s balance is locked to her.',
+      bob: 'Bob can read the amount he got and his own balance. Alice’s balance is locked to him.',
+      issuer: 'The token’s maker keeps its own locked copy of every balance, so it can read them all.',
+      auditor: 'If the token’s maker names an auditor, like a regulator, the auditor gets a copy it can read too. That’s optional.',
+    };
+    let kind = 'private';
+    let who = 'stranger';
+    function draw(first) {
+      kinds.forEach((b) => b.setAttribute('aria-pressed', b.getAttribute('data-kind') === kind ? 'true' : 'false'));
+      whos.forEach((b) => b.setAttribute('aria-pressed', b.getAttribute('data-who') === who ? 'true' : 'false'));
+      Object.keys(fields).forEach((k) => {
+        const [node, value] = fields[k];
+        const open = kind === 'public' || SEES[who].indexOf(k) !== -1;
+        const was = node.className === 'locked';
+        node.className = open ? '' : 'locked';
+        if (open) node.textContent = value;
+        else if (first || !was) scramble(node, code(k + value, 3));
+      });
+      msg.textContent = kind === 'public'
+        ? 'A regular token. Everyone sees everything: the amount and both balances, whoever is looking.'
+        : SAY[who];
+    }
+    kinds.forEach((b) => b.addEventListener('click', () => { kind = b.getAttribute('data-kind'); draw(); }));
+    whos.forEach((b) => b.addEventListener('click', () => { who = b.getAttribute('data-who'); draw(); }));
+    draw(true);
+  }
+
+  // The three checks every private payment's proof must pass (xrpl.org
+  // ConfidentialMPTSend): enough balance, amount not below zero, and every
+  // locked copy of the amount matching.
+  function ctProof(root) {
+    const $ = (r) => root.querySelector('[data-role="' + r + '"]');
+    const input = root.querySelector('input[type="range"]');
+    const lie = $('lie');
+    const ui = { bal: $('bal'), amtv: $('amtv'), blob: $('blob'), msg: $('msg'), send: $('send'), reset: $('reset') };
+    const rows = Array.from(root.querySelectorAll('[data-check]'));
+    const START = 300;
+    let bal = START;
+    let timers = [];
+    const amount = () => Math.max(-100, Math.min(500, Number(input.value) || 0));
+    function clearChecks() {
+      timers.forEach(clearTimeout);
+      timers = [];
+      rows.forEach((r) => { r.className = ''; const b = r.querySelector('b'); if (b) { b.textContent = ''; b.className = ''; } });
+    }
+    function show() {
+      const a = amount();
+      ui.amtv.textContent = String(a);
+      ui.bal.textContent = String(bal);
+      ui.blob.textContent = code('amt' + a + (lie && lie.checked ? 'x' : ''), 4);
+      ui.msg.textContent = 'Pick an amount and send it. The servers only get the scrambled code.';
+      ui.msg.className = 'av-msg';
+      clearChecks();
+    }
+    function send() {
+      clearChecks();
+      const a = amount();
+      const results = [a <= bal, a >= 0, !(lie && lie.checked)];
+      const gap = calm() ? 0 : 420;
+      ui.send.disabled = true;
+      ui.msg.textContent = 'Checking the proof...';
+      ui.msg.className = 'av-msg';
+      rows.forEach((r, i) => {
+        timers.push(setTimeout(() => {
+          const b = r.querySelector('b');
+          if (b) { b.textContent = results[i] ? 'Passed' : 'Failed'; b.className = results[i] ? 'yes' : 'no'; }
+        }, gap * (i + 1)));
+      });
+      timers.push(setTimeout(() => {
+        ui.send.disabled = false;
+        if (results.every(Boolean)) {
+          bal -= a;
+          ui.bal.textContent = String(bal);
+          ui.msg.textContent = 'Accepted. Bob got ' + a + ' tokens, and the servers never saw the number. Alice has ' + bal + ' left.';
+          ui.msg.className = 'av-msg ok';
+        } else if (!results[1]) {
+          ui.msg.textContent = 'Refused. A payment below zero would quietly pull tokens out of Bob’s account.';
+          ui.msg.className = 'av-msg bad';
+        } else if (!results[0]) {
+          ui.msg.textContent = 'Refused. Alice only has ' + bal + ', so the proof can’t show she has enough.';
+          ui.msg.className = 'av-msg bad';
+        } else {
+          ui.msg.textContent = 'Refused. Bob’s copy says a different number than Alice’s. The proof catches it, so the books can’t drift.';
+          ui.msg.className = 'av-msg bad';
+        }
+      }, gap * (rows.length + 1)));
+    }
+    input.addEventListener('input', show);
+    if (lie) lie.addEventListener('change', show);
+    ui.send.addEventListener('click', send);
+    ui.reset.addEventListener('click', () => { bal = START; input.value = '100'; if (lie) lie.checked = false; ui.send.disabled = false; show(); });
+    show();
+  }
+
+  // A private payment from start to finish: move in (public amount), set up,
+  // send (lands in the inbox), merge the inbox, move back out (public amount).
+  function ctTrip(root) {
+    const $ = (r) => root.querySelector('[data-role="' + r + '"]');
+    const ui = { apub: $('apub'), apriv: $('apriv'), binbox: $('binbox'), bpriv: $('bpriv'), bpub: $('bpub'), seen: $('seen'), total: $('total'), msg: $('msg'), next: $('next'), tryIt: $('try'), reset: $('reset') };
+    const NO = 'not set up';
+    const STEPS = [
+      { s: { apub: 500, apriv: NO, binbox: NO, bpriv: NO, bpub: 0, total: 0 }, seen: 'Nothing yet.', btn: 'Alice moves 300 in',
+        msg: 'The maker of a dollar token has switched on private balances. Alice holds 500 tokens the regular way.' },
+      { s: { apub: 200, apriv: 300, binbox: NO, bpriv: NO, bpub: 0, total: 300 }, seen: 'Alice moved 300 tokens into private. Moving in is public, so this number shows.', btn: 'Bob gets ready',
+        msg: 'Alice’s 300 are private now. Only she, the token’s maker and any auditor can read that balance.' },
+      { s: { apub: 200, apriv: 300, binbox: 0, bpriv: 0, bpub: 0, total: 300 }, seen: 'Bob set up a private balance.', btn: 'Alice pays Bob 120',
+        msg: 'Bob can’t get private payments until he has a private balance of his own. He sets one up by moving in zero tokens.' },
+      { s: { apub: 200, apriv: 180, binbox: 120, bpriv: 0, bpub: 0, total: 300 }, seen: 'Alice paid Bob. Amount: locked.', btn: 'Bob moves his inbox over', tryIt: true,
+        msg: 'The 120 landed in Bob’s inbox, not his balance. Try spending it now, or move it over first.' },
+      { s: { apub: 200, apriv: 180, binbox: 0, bpriv: 120, bpub: 0, total: 300 }, seen: 'Bob moved his inbox into his balance. Amount: locked.', btn: 'Bob moves 50 back out',
+        msg: 'Now the 120 is in Bob’s balance and he can spend it.' },
+      { s: { apub: 200, apriv: 180, binbox: 0, bpriv: 70, bpub: 50, total: 250 }, seen: 'Bob moved 50 tokens out of private. Moving out is public too.', btn: '',
+        msg: 'Done. The world saw who paid whom and what went in and out. It never saw the 120.' },
+    ];
+    const PRIV = ['apriv', 'binbox', 'bpriv'];
+    let step = 0;
+    function put(k, v, flash) {
+      const node = ui[k];
+      const text = typeof v === 'number' ? v.toLocaleString('en-US') : v;
+      if (node.textContent !== text && flash) {
+        node.classList.remove('ct-flash');
+        void node.offsetWidth;
+        node.classList.add('ct-flash');
+      }
+      node.textContent = text;
+      if (PRIV.indexOf(k) !== -1) node.classList.toggle('ct-mine', typeof v === 'number');
+    }
+    function draw(flash) {
+      const st = STEPS[step];
+      Object.keys(st.s).forEach((k) => put(k, st.s[k], flash));
+      ui.seen.textContent = st.seen;
+      ui.msg.textContent = st.msg;
+      ui.msg.className = 'av-msg' + (step === STEPS.length - 1 ? ' ok' : '');
+      ui.next.hidden = !st.btn;
+      if (st.btn) ui.next.textContent = st.btn;
+      ui.tryIt.hidden = !st.tryIt;
+    }
+    ui.next.addEventListener('click', () => { if (step < STEPS.length - 1) { step += 1; draw(true); } });
+    ui.tryIt.addEventListener('click', () => {
+      ui.msg.textContent = 'Refused. The 120 is still in Bob’s inbox, and his balance is 0. He has to move it over first.';
+      ui.msg.className = 'av-msg bad';
+    });
+    ui.reset.addEventListener('click', () => { step = 0; draw(false); });
+    draw(false);
+  }
+
+  const WIDGETS = { 'loan-life': loanLife, 'loan-sign': loanSign, 'loan-split': loanSplit, 'loan-yield': loanYield, 'loan-clock': loanClock, 'vault-make': vaultMake, 'vault-life': vaultLife, 'vault-stages': vaultStages, 'live-lending': liveLending, 'live-confidential': liveConfidential, 'ct-eyes': ctEyes, 'ct-proof': ctProof, 'ct-trip': ctTrip, 'amend-vote': amendVote, 'live-amend': liveAmend, 'token-life': tokenLife, tamper, 'live-chain': liveChain, race, vote, reserve, supply, trust, 'live-tokens': liveTokens };
   document.querySelectorAll('[data-widget]').forEach((root) => {
     const fn = WIDGETS[root.getAttribute('data-widget')];
     if (fn) fn(root);

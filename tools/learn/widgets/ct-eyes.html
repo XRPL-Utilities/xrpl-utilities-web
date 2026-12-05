@@ -1,0 +1,26 @@
+<figure class="widget ct ct-eyes" data-widget="ct-eyes">
+  <div class="widget-head"><strong>Try it: look through someone else's eyes</strong></div>
+  <p class="ct-lbl">The token</p>
+  <div class="ct-tabs" role="group" aria-label="Kind of token">
+    <button type="button" data-kind="public" aria-pressed="false">Regular token</button>
+    <button type="button" data-kind="private" aria-pressed="true">Confidential token</button>
+  </div>
+  <p class="ct-lbl">Looking as</p>
+  <div class="ct-tabs" role="group" aria-label="Who is looking">
+    <button type="button" data-who="stranger" aria-pressed="true">A stranger</button>
+    <button type="button" data-who="alice" aria-pressed="false">Alice</button>
+    <button type="button" data-who="bob" aria-pressed="false">Bob</button>
+    <button type="button" data-who="issuer" aria-pressed="false">The token's maker</button>
+    <button type="button" data-who="auditor" aria-pressed="false">An auditor</button>
+  </div>
+  <dl class="ct-card">
+    <div><dt>From</dt><dd>Alice</dd></div>
+    <div><dt>To</dt><dd>Bob</dd></div>
+    <div><dt>What</dt><dd>Payment in dollar tokens</dd></div>
+    <div><dt>Amount</dt><dd data-role="amt">250.00</dd></div>
+    <div><dt>Alice now holds</dt><dd data-role="ab">750.00</dd></div>
+    <div><dt>Bob now holds</dt><dd data-role="bb">1,250.00</dd></div>
+  </dl>
+  <p class="av-msg" data-role="msg" aria-live="polite"></p>
+  <figcaption>Pretend payment. On the real ledger, the locked numbers are long scrambled codes.</figcaption>
+</figure>
