@@ -46,6 +46,7 @@ Each service publishes its own llms.txt, x402 catalog, OpenAPI document and agen
 - [How new features get voted in](https://xrpl-utilities.com/learn/xrp-ledger-amendments/)
 - [Vaults: the pool every loan comes from](https://xrpl-utilities.com/learn/xrp-ledger-lending-protocol/)
 - [Loans: how borrowing works on the XRP Ledger](https://xrpl-utilities.com/learn/xrp-ledger-loans/)
+- [Confidential Transfers: keeping amounts private](https://xrpl-utilities.com/learn/confidential-transfers/)
 
 ## Optional
 
