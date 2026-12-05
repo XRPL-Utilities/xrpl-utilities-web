@@ -1,0 +1,26 @@
+<figure class="widget ct ct-proof" data-widget="ct-proof">
+  <div class="widget-head"><strong>Try it: sneak a bad payment past the checker</strong></div>
+  <div class="ct-grid">
+    <div>
+      <p class="ct-bal">Alice's private balance <b data-role="bal">300</b> <span>Only Alice can read this.</span></p>
+      <p class="ln-label"><label for="ct-amt"><strong>Alice sends Bob <span data-role="amtv">100</span> tokens</strong></label></p>
+      <input id="ct-amt" type="range" min="-100" max="500" step="10" value="100" />
+      <label class="ct-lie"><input type="checkbox" data-role="lie" /> Put a different amount on Bob's copy</label>
+    </div>
+    <div class="ct-ledger">
+      <p class="ct-lbl">What the servers see</p>
+      <p class="ct-blob" data-role="blob"></p>
+      <ul class="vs-rules ct-checks">
+        <li data-check><span>Alice has enough</span><b></b></li>
+        <li data-check><span>The amount isn't below zero</span><b></b></li>
+        <li data-check><span>Every locked copy says the same amount</span><b></b></li>
+      </ul>
+    </div>
+  </div>
+  <p class="av-msg" data-role="msg" aria-live="polite"></p>
+  <div class="tr-btns">
+    <button type="button" class="replay tr-next" data-role="send">Send it to the ledger</button>
+    <button type="button" class="replay tr-reset" data-role="reset">Start over</button>
+  </div>
+  <figcaption>Pretend numbers. On the real ledger, every server runs these checks before a private payment goes through.</figcaption>
+</figure>

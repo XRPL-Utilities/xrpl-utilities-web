@@ -54,9 +54,9 @@
     {
       "n": 8,
       "slug": "confidential-transfers",
-      "name": "Confidential Transfers",
+      "name": "Confidential Transfers: keeping amounts private",
       "date": "2026-12-05",
-      "published": false
+      "published": true
     }
   ]
 }
